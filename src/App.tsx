@@ -98,27 +98,47 @@ export default function App() {
     if (faceId === 'card-front-face') setIsExportingFront(true);
     else setIsExportingBack(true);
 
-    // Save current transform to prevent skew artifacting
-    const originalTransform = element.style.transform;
-    const originalTransition = element.style.transition;
-    
-    // Temporarily flatten card
-    element.style.transform = 'none';
-    element.style.transition = 'none';
+    // Create a temporary off-screen container for the clone
+    const container = document.createElement('div');
+    container.style.position = 'fixed';
+    container.style.left = '-9999px';
+    container.style.top = '0px';
+    // Match the standard preview dimensions or original offset size to ensure aspect ratio
+    const width = element.offsetWidth || 520;
+    const height = element.offsetHeight || 310;
+    container.style.width = `${width}px`;
+    container.style.height = `${height}px`;
+    container.style.overflow = 'hidden';
+    container.style.zIndex = '-9999';
+    document.body.appendChild(container);
 
-    // Allow browser layout engine to settle
+    // Clone the card face element
+    const clone = element.cloneNode(true) as HTMLElement;
+    
+    // Override styling on the clone to prevent 3D flips, animations, or hidden states from ruining the canvas capture
+    clone.style.transform = 'none';
+    clone.style.transition = 'none';
+    clone.style.backfaceVisibility = 'visible';
+    clone.style.webkitBackfaceVisibility = 'visible';
+    clone.style.position = 'relative';
+    clone.style.inset = '0';
+    clone.style.width = '100%';
+    clone.style.height = '100%';
+    clone.style.opacity = '1';
+    clone.style.visibility = 'visible';
+    
+    // Append clone to container
+    container.appendChild(clone);
+
+    // Allow browser engine to render the off-screen clone
     await new Promise(resolve => setTimeout(resolve, 150));
 
     try {
-      const canvas = await html2canvas(element, {
+      const canvas = await html2canvas(clone, {
         scale: 3, // Premium 3x scaling for sharp vector-like print results
         useCORS: true,
         backgroundColor: null,
       });
-
-      // Restore styling
-      element.style.transform = originalTransform;
-      element.style.transition = originalTransition;
 
       const imgData = canvas.toDataURL('image/png');
       const docName = `${cardData.name.replace(/\s+/g, '_')}_${faceId === 'card-front-face' ? 'front' : 'back'}`;
@@ -150,6 +170,11 @@ export default function App() {
     } catch (err) {
       console.error('DOM capture failure', err);
     } finally {
+      // Clean up the temporary off-screen container
+      if (document.body.contains(container)) {
+        document.body.removeChild(container);
+      }
+      
       if (faceId === 'card-front-face') setIsExportingFront(false);
       else setIsExportingBack(false);
     }

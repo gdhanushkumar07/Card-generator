@@ -158,7 +158,7 @@ export default function CardPreview({ cardData, onSocialClick }: CardPreviewProp
                       alt={name} 
                       className="w-full h-full object-cover" 
                       referrerPolicy="no-referrer"
-                      crossOrigin="anonymous"
+                      crossOrigin={avatarUrl.startsWith('data:') ? undefined : "anonymous"}
                     />
                   </div>
                   {themeSettings.templateId === 'creative-aura' && (
