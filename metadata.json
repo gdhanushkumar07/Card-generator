@@ -1,0 +1,6 @@
+{
+  "name": "Digital Business Card Generator",
+  "description": "Create, customize, and export professional digital business cards with multiple templates, interactive elements, and downloadable formats.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
