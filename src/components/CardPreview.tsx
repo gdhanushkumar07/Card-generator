@@ -158,6 +158,7 @@ export default function CardPreview({ cardData, onSocialClick }: CardPreviewProp
                       alt={name} 
                       className="w-full h-full object-cover" 
                       referrerPolicy="no-referrer"
+                      crossOrigin="anonymous"
                     />
                   </div>
                   {themeSettings.templateId === 'creative-aura' && (
@@ -307,6 +308,7 @@ export default function CardPreview({ cardData, onSocialClick }: CardPreviewProp
                       alt="Contact QR Code" 
                       className="w-full h-full object-contain"
                       referrerPolicy="no-referrer"
+                      crossOrigin="anonymous"
                     />
                   </div>
                   <span className="text-[8px] font-semibold text-slate-500 mt-1 uppercase tracking-widest">
